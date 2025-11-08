@@ -1,0 +1,55 @@
+import React from 'react'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog"
+import Lookup from '@/data/Lookup'
+import { Button} from '@/components/ui/button'
+import { useGoogleLogin } from '@react-oauth/google';
+import axios from 'axios';
+import { UserDetailsContext } from '@/context/UserDetailsContext';
+import { useContext } from 'react';
+import { GoogleLogin } from '@react-oauth/google';
+
+
+const SIgnInDialog = ({openDialog,closeDialog}) => {
+    const {userDetails, setUserDetails} = React.useContext(UserDetailsContext);
+    const googleLogin = useGoogleLogin({
+    onSuccess: async (tokenResponse) => {
+        console.log(tokenResponse);
+        const userInfo = await axios.get(
+        'https://www.googleapis.com/oauth2/v3/userinfo',
+        { headers: { Authorization: 'Bearer '+tokenResponse?.access_token } },
+        );
+        console.log(userInfo);
+        setUserDetails(userInfo?.data);
+        closeDialog(false);
+    },
+    onError: errorResponse => console.log(errorResponse),
+    });
+
+  return (
+    <Dialog open={openDialog} onOpenChange={closeDialog}>
+
+    <DialogContent>
+        <DialogHeader>
+        <DialogTitle></DialogTitle>
+        <DialogDescription className="flex flex-col justify-center items-center gap-3 p-4">
+            <h2 className='text-bold text-2xl text-white'>{Lookup.SIGNIN_HEADING}</h2>
+            <p className='mt-2 text-center'>{Lookup.SIGNIN_SUBHEADING}</p>
+            <Button 
+            onClick={googleLogin}
+            className="bg-blue-500 text-white hover:bg-blue-400 mt-2">Sign In With Google</Button>
+            <p>{Lookup?.SIGNIn_AGREEMENT_TEXT}</p>
+        </DialogDescription>
+        </DialogHeader>
+    </DialogContent>
+    </Dialog>
+  )
+}
+
+export default SIgnInDialog

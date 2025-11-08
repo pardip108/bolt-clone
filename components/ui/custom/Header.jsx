@@ -1,0 +1,20 @@
+import React from 'react'
+import Image from 'next/image';
+import { Button } from '@/components/ui/button';
+import Colors from '@/data/Colors';
+
+const Header = () => {
+  return (
+    <div className='p-4 flex justify-between items-center'>
+        <div>
+          <Image src={"/logo1.png"} alt="Logo" width={40} height={40}  />
+        </div>
+        <div className='space-x-5'>
+          <Button variant={"ghost"}>Sign In</Button>
+          <Button className={"text-white"} style={{ backgroundColor:Colors.BLUE}}>Get Started</Button>
+        </div>
+    </div>
+  )
+}
+
+export default Header
