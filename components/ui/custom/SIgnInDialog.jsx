@@ -14,11 +14,18 @@ import axios from 'axios';
 import { UserDetailsContext } from '@/context/UserDetailsContext';
 import { useContext } from 'react';
 import { GoogleLogin } from '@react-oauth/google';
+import { useMutation } from 'convex/react';
+import { v4 as uuid4 } from 'uuid';
+import { api } from '@/convex/_generated/api';
+
+
 
 
 const SIgnInDialog = ({openDialog,closeDialog}) => {
+
     const {userDetails, setUserDetails} = React.useContext(UserDetailsContext);
-    const googleLogin = useGoogleLogin({
+    const CreateUser = useMutation(api.users.CreateUser);
+    const googleLogin = useGoogleLogin({ 
     onSuccess: async (tokenResponse) => {
         console.log(tokenResponse);
         const userInfo = await axios.get(
@@ -26,6 +33,17 @@ const SIgnInDialog = ({openDialog,closeDialog}) => {
         { headers: { Authorization: 'Bearer '+tokenResponse?.access_token } },
         );
         console.log(userInfo);
+        const user = userInfo.data;;
+        await CreateUser({
+          name:user?.name,
+          email:user?.email,
+          picture:user?.picture,
+          uid:uuid4(),
+        })
+        if(typeof window !== 'undefined'){
+          localStorage.setItem('user', JSON.stringify(user));
+        }
+        
         setUserDetails(userInfo?.data);
         closeDialog(false);
     },
